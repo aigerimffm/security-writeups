@@ -24,13 +24,13 @@ Changed `bid` from `6` to `1` in Session Storage and reloaded the basket.
 
 ## 3. Safe proof of concept
 
-Logged in as my own user, with only the basket number changed:
+Logged in as an ordinary user, with only the basket number changed:
 
 ```
 GET /rest/basket/1
 ```
 
-The response contained another basket's products. Read-only, one basket, nothing changed. I did not go through other numbers.
+The response contained another basket's products. Read-only, one basket, nothing changed. Other numbers were not tried.
 
 ## 4. Impact
 
@@ -77,7 +77,7 @@ The owner must come from the server-side session, never from a value the client 
 - alert when one account requests many different basket numbers in a short time;
 - the same pattern applies to other objects addressed by id (orders, profiles).
 
-## What I learned
+## Takeaways
 
 - An id stored on the client is a prompt to test for IDOR.
 - The fix is a server-side ownership check tied to the session, not a harder-to-guess number.

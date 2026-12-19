@@ -90,7 +90,7 @@ app.get('/metrics', allowOnlyMonitoring(), utils.asyncHandler(metrics.serveMetri
 - treat repeated requests to known default paths as scanning;
 - keep an inventory of which endpoints should be internal, and check it does not drift.
 
-## What I learned
+## Takeaways
 
 - Default paths like `/metrics` are worth checking directly; attackers try them first.
 - Information disclosure is low severity alone but is the first step of an attack and a sign of wider misconfiguration.

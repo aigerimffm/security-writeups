@@ -104,7 +104,7 @@ app.get('/internal/documents/:id', isAuthorized(), requireRole('legal'), sendInt
 
 The `403` response includes a stack trace with internal file paths and library names ([CWE-209](https://cwe.mitre.org/data/definitions/209.html)). In production, the user should see a short message, and the details should go only to the server log.
 
-## What I learned
+## Takeaways
 
 - A direct link to a file is a reason to check the folder around it.
 - Checking the file type does not replace checking the user's permissions.

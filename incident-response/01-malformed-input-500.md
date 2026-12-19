@@ -1,31 +1,31 @@
-# Incident report: malformed requests break an API (found by my own outside-in test)
+# Incident report: malformed requests break an API (found by an outside-in test)
 
 [Русская версия](01-malformed-input-500.ru.md)
 
-> A real incident in my own products, written up with product names and internal details removed. No customer data was reported lost. Dates are 2026.
+> A real incident in a production environment, written up with product names and internal details removed. No customer data was reported lost. Dates are 2026.
 
 | | |
 |---|---|
 | **Severity** | Medium: availability and data-integrity weaknesses; no confirmed data exposure |
 | **Class** | Improper input validation ([CWE-20](https://cwe.mitre.org/data/definitions/20.html)), improper handling of exceptional conditions ([CWE-755](https://cwe.mitre.org/data/definitions/755.html)), uncontrolled resource use ([CWE-400](https://cwe.mitre.org/data/definitions/400.html)) |
-| **Detected** | 16 December, 19:17 (server time), by my own black-box test of the public demo |
+| **Detected** | 16 December, 19:17 (server time), by a black-box test of the public demo |
 | **Fixed** | 17 December (next day), then re-verified |
 | **Affected** | the API of an education product; the same flaw then found in a second product |
 | **Status** | Closed; two deployment rules added |
 
 ## 1. Summary
 
-During a black-box test of a product demo, run by me from outside as an ordinary visitor with no access to the code or the server, I sent a malformed request to the state-saving endpoint and got an **HTTP 500**. I treated it as a class of bug, not a single bug: the same endpoint broke on several kinds of bad input, and a second product I run had the same problems. Within a day both servers rejected bad input cleanly, every other product was checked, and I made "test bad input before every release" a mandatory rule.
+During a black-box test of a product demo, run from outside as an ordinary visitor with no access to the code or the server, a malformed request to the state-saving endpoint returned an **HTTP 500**. It was treated as a class of bug, not a single bug: the same endpoint broke on several kinds of bad input, and a second product in the same environment had the same problems. Within a day both servers rejected bad input cleanly, every other product was checked, and "test bad input before every release" became a mandatory rule.
 
 ## 2. How it was found
 
-By my own test of the finished demo, run from outside as an anonymous visitor would, **after** the code was already released. The release process itself did not find it. That is the first finding of this report: my pre-release checks only used **valid** input, so the requests that break the server were never sent before release.
+By a test of the finished demo, run from outside as an anonymous visitor would, **after** the code was already released. The release process itself did not find it. That is the first finding of this report: the pre-release checks only used **valid** input, so the requests that break the server were never sent before release.
 
 ## 3. Timeline
 
 | When | Event |
 |---|---|
-| 16 Dec, 19:17 | My outside-in test of the demo gets a 500 from a POST to the state endpoint. |
+| 16 Dec, 19:17 | An outside-in test of the demo gets a 500 from a POST to the state endpoint. |
 | 17 Dec | Reproduced: invalid JSON, a `null` body, broken UTF-8 and `null` inside a list all return 500; a corrupt cookie returns 500 on **every** request; a body over 8 MB drops the connection; wrongly shaped data is written to the database. |
 | 17 Dec | Fix 1 released (input parsed safely, size limit, data shape checked **before** writing). |
 | 17 Dec | Fix 2: only finite numbers accepted (`1e400` no longer stored as `null`), field types enforced, a 30-second read timeout (an unfinished body now gets 408 instead of holding the connection for up to 5 minutes). |
@@ -57,8 +57,8 @@ By my own test of the finished demo, run from outside as an anonymous visitor wo
 
 - **Availability:** a single bad cookie could lock one user out of every request until it was cleared; oversized or never-finished requests tied up server connections.
 - **Integrity:** wrongly typed data could be written into stored progress. After the fix, every record in the production databases was re-checked against the new rules and all were valid, so there is **no evidence of corrupted production data**.
-- **Confidentiality:** I ran access checks after the fix (one user reading or changing another's data, wrong roles, no login, forged cookie): 56 checks on the first product and 29 on the second, **0 leaks**.
-- **Not established:** whether anyone besides me triggered the bug earlier. I did not record a search of past logs for 500s on that endpoint. That is a gap, and one a log scanner can close (section 9).
+- **Confidentiality:** access checks were run after the fix (one user reading or changing another's data, wrong roles, no login, forged cookie): 56 checks on the first product and 29 on the second, **0 leaks**.
+- **Not established:** whether anyone else triggered the bug earlier. A search of past logs for 500s on that endpoint was not recorded. That is a gap, and one a log scanner can close (section 9).
 
 ## 7. Response
 
@@ -71,12 +71,12 @@ By my own test of the finished demo, run from outside as an anonymous visitor wo
 ## 8. Lessons and what changed
 
 - **Rule 1 (mandatory before any release that takes requests from the internet):** run a fixed set of bad inputs on a copy: invalid JSON and UTF-8, empty body, wrong types, `null`/`NaN`/huge numbers/deep nesting, oversize body, declared length longer than sent, broken cookie or token, no login, wrong role. Allowed answers: 400/401/403/413/422. Record the result in the change log; no record, no release.
-- **Rule 2 (mandatory for APIs with user data):** "can I see someone else's data?" checks with two users and different roles; expect 403/404 and no foreign fields.
+- **Rule 2 (mandatory for APIs with user data):** "can a user see someone else's data?" checks with two users and different roles; expect 403/404 and no foreign fields.
 - **Fix the class, not the instance:** one finding led to checking every product and finding the same bug twice more.
 - **Two parallel fixes collided** in the second product. One person (or session) should own a release.
 - **Honest limit:** these tests check robustness against malformed input, not against a clever attacker. They do not replace a security review.
 
-## 9. Follow-ups for my detection tool
+## 9. Follow-ups for the detection tool
 
 Mapped to [weblog-detector](https://github.com/aigerimffm/weblog-detector):
 

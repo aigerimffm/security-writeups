@@ -36,7 +36,7 @@ The response was the backup file, starting with:
 { "name": "juice-shop", "version": "...", "dependencies": { ... } }
 ```
 
-The filter saw `.md` and allowed it; the server cut the name at the null byte and served `package.json.bak`. I stopped once the file content was shown.
+The filter saw `.md` and allowed it; the server cut the name at the null byte and served `package.json.bak`. The test stopped once the file content was shown.
 
 ## 4. Impact
 
@@ -77,7 +77,7 @@ The check runs on the raw name, then the null byte is cut off, so the two see di
 - treat these as scanning for leftover files;
 - keep an inventory of what is in public folders and check it does not drift.
 
-## What I learned
+## Takeaways
 
 - Security by file extension is fragile: the check and the file open can read the name differently (a parser mismatch).
 - Null-byte injection is the classic way to exploit that mismatch.

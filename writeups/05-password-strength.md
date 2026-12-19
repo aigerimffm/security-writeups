@@ -75,7 +75,7 @@ app.post('/rest/user/login',
 - alert on a successful login right after a burst of failures;
 - this is the same idea as `fail2ban` on a server: watch the failures, then block the source.
 
-## What I learned
+## Takeaways
 
 - An authentication attack starts with a simple question: does the form limit attempts?
 - A weak password and missing rate limiting are two separate fixes; one without the other is not enough.

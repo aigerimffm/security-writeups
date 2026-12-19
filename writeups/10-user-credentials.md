@@ -31,7 +31,7 @@ admin@juice-sh.op   0192023a7bbd73250516f069df18b500
 jim@juice-sh.op     e541ca7ecf72b8d1286474fc613e5e45
 ```
 
-I read the data and stopped. I did not crack hashes or log into any account.
+The data was read and the test stopped. No hashes were cracked and no account was logged into.
 
 ## 4. Impact
 
@@ -84,7 +84,7 @@ const hash = await bcrypt.hash(password, 12)   // unique salt built in
 - a sudden successful search returning many "products" with email-shaped names is a strong signal;
 - alert on logins from many accounts shortly after such a query (mass credential use).
 
-## What I learned
+## Takeaways
 
 - The complete SQL injection chain: bypass login (3) → map the schema (7) → steal the data (here).
 - A password hash is only as safe as the algorithm: unsalted MD5 is barely better than plaintext.

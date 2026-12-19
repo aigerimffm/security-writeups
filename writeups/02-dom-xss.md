@@ -102,7 +102,7 @@ Blocking the word `iframe` is not a fix: there are many other ways to run code i
 - the text after `#` does not reach the server when the page loads, so ordinary web server logs may not show the attack;
 - Content Security Policy violation reports help to notice attempts.
 
-## What I learned
+## Takeaways
 
 - Look at where the page outputs the input, not at the input field.
 - Harmless markup is enough to test the hypothesis before running any script.

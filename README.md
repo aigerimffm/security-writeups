@@ -36,10 +36,10 @@ One line each:
 
 ## Incident response
 
-- [Malformed requests break an API](incident-response/01-malformed-input-500.md): a real incident in my own products found by my own outside-in test, with timeline, root cause, what changed and follow-ups for my detection tool.
+- [Malformed requests break an API](incident-response/01-malformed-input-500.md): a real incident in a production environment found by an outside-in test, with timeline, root cause, what changed and follow-ups for the detection tool.
 
 ## Rules
 
-- Only my own local lab or systems I have written permission to test.
+- Only a local lab or systems with written permission to test.
 - No spoilers for active or paid machines on Hack The Box and similar platforms.
 - Every PoC stops at proof: no data destroyed, no persistence.

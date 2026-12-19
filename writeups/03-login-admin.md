@@ -22,7 +22,7 @@ Test with a single quote in the email field:
 test@test.com'
 ```
 
-The login failed with a server error instead of the normal "invalid email or password". A quote ends a text value in SQL, so the error means my input reached the query and broke it. The input is not separated from the query.
+The login failed with a server error instead of the normal "invalid email or password". A quote ends a text value in SQL, so the error means the input reached the query and broke it. The input is not separated from the query.
 
 ## 3. Safe proof of concept
 
@@ -39,7 +39,7 @@ How the payload works:
 - `OR 1=1` adds a condition that is always true, so the database returns the first matching user;
 - `;--` comments out the rest of the query, including the password check.
 
-I stopped at logging in. I did not read or change other data, although the same flaw would allow it.
+The test stopped at logging in. Other data was not read or changed, although the same flaw would allow it.
 
 ## 4. Impact
 
@@ -95,7 +95,7 @@ Removing quotes from the input is not a reliable fix: attackers have many ways a
 - watch for login input containing `'`, `OR`, `--`, `;` or `UNION`;
 - a web application firewall catches common injection patterns, as one layer, not the only one.
 
-## What I learned
+## Takeaways
 
 - A single quote is a quick test for SQL injection.
 - The fix is about *how* input reaches the query (as a parameter), not about filtering the input.

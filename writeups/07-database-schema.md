@@ -16,7 +16,7 @@ The product search is a `GET` request:
 /rest/products/search?q=apple
 ```
 
-The search returns rows (products), which makes it a good target for UNION injection: if I can attach my own SELECT to it, my rows come back in the same response.
+The search returns rows (products), which makes it a good target for UNION injection: if a second SELECT can be attached to it, its rows come back in the same response.
 
 ## 2. Finding the vulnerability
 
@@ -30,7 +30,7 @@ A single quote confirmed it:
 
 The response was an SQL error, not an empty list, so the input reaches the query.
 
-This is the same flaw class as write-up 3 (Login Admin), but used differently. There the injection bypassed the password check to log in. Here the query *returns data*, so instead of bypassing a check I attach a second query and read data out.
+This is the same flaw class as write-up 3 (Login Admin), but used differently. There the injection bypassed the password check to log in. Here the query *returns data*, so instead of bypassing a check, a second query is attached and data is read out.
 
 ## 3. Safe proof of concept
 
@@ -46,7 +46,7 @@ This is the same flaw class as write-up 3 (Login Admin), but used differently. T
 /rest/products/search?q=qwert')) UNION SELECT sql,2,3,4,5,6,7,8,9,10 FROM sqlite_master--
 ```
 
-I stopped at the schema. I did not read the row data, although the same technique would allow it.
+The test stopped at the schema. The row data was not read, although the same technique would allow it.
 
 ## 4. Impact
 
@@ -114,7 +114,7 @@ models.sequelize.query(
 - watch search input for `UNION`, `SELECT`, `sqlite_master`, `--` and stacked quotes;
 - a web application firewall catches common UNION patterns, as one layer only.
 
-## What I learned
+## Takeaways
 
 - UNION injection reads data out; the login injection bypassed a check. Same flaw, different use.
 - The real power of the attack is the column names: they are the map an attacker uses next.

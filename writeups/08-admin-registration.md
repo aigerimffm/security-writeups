@@ -41,7 +41,7 @@ fetch('/api/Users/', {
 }).then(r => r.json()).then(d => console.log('role:', d.data.role))
 ```
 
-The response was `201 Created` and `role: admin`. A self-created administrator account, with no admin involved. I stopped at creating the account.
+The response was `201 Created` and `role: admin`. A self-created administrator account, with no admin involved. The test stopped at creating the account.
 
 ## 4. Impact
 
@@ -80,7 +80,7 @@ const user = await UserModel.create({ email, password, /* ... */, role: 'custome
 - alert when a new account appears with an elevated role;
 - review the list of admin accounts regularly against the ones that should exist.
 
-## What I learned
+## Takeaways
 
 - The form shows some fields; the server may accept many more. Trust only what the server validates.
 - Mass assignment needs no complex exploit — one extra field in a normal request.
