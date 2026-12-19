@@ -94,11 +94,13 @@ app.get('/internal/documents/:id', isAuthorized(), requireRole('legal'), sendInt
 - an internal document returns `401` without login and `403` for a user without the right role;
 - `/ftp/legal.md` still opens.
 
-**Detection:**
+**Detection (SOC view):**
 
-- log every access to internal documents: who, what, when;
-- alert on requests for directory listings and on a series of `403` responses from one address;
-- check regularly that no confidential files have appeared in public folders.
+- log every request to `/ftp` and to files in it (who, what, when); a folder listing followed by downloads from one address is the footprint of this finding;
+- alert on directory-listing requests, on a burst of requests or a series of `403` responses from one address (enumeration), and on any download of a file that should be internal;
+- place a decoy file (a canary) with an attractive name in the folder: nobody legitimate opens it, so any request to it is an alert;
+- check regularly that no confidential files have appeared in public folders;
+- limit of signature rules: a log scanner cannot tell that `acquisitions.md` is confidential, so the folder and file inventory has to say what is internal.
 
 ## Also noticed
 

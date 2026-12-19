@@ -97,10 +97,12 @@ Blocking the word `iframe` is not a fix: there are many other ways to run code i
 - an automated test checks both cases;
 - code review looks for other uses of `bypassSecurityTrustHtml`.
 
-**Detection:**
+**Detection (SOC view):**
 
-- the text after `#` does not reach the server when the page loads, so ordinary web server logs may not show the attack;
-- Content Security Policy violation reports help to notice attempts.
+- the part of the address after `#` is never sent to the server, so the access log of the page itself does not show the payload;
+- the request the page then makes to the search API does carry it (`q=`), so a log scanner can alert on `<script`, `<iframe`, `javascript:` and `on...=` handlers in query parameters (rule `XSS` in [weblog-detector](https://github.com/aigerimffm/weblog-detector));
+- set a Content-Security-Policy with a violation report address: blocked inline scripts then arrive as reports and show real attempts;
+- limit: an attacker can avoid the obvious words with encodings, so these alerts are leads, and the fix (output as text, CSP) is what actually protects.
 
 ## Takeaways
 

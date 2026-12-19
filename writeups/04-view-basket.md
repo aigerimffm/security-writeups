@@ -71,11 +71,13 @@ The owner must come from the server-side session, never from a value the client 
 - automated tests cover access by a different user;
 - code review looks for other endpoints that take an id straight from the request.
 
-**Detection:**
+**Detection (SOC view):**
 
-- log requests where the requested basket number does not match the session owner;
-- alert when one account requests many different basket numbers in a short time;
-- the same pattern applies to other objects addressed by id (orders, profiles).
+- log which account requested which basket; a request for a basket number that does not belong to the session user is the signal;
+- alert on one address or session requesting many different `/rest/basket/<number>` values in a short time (number enumeration); a candidate rule for [weblog-detector](https://github.com/aigerimffm/weblog-detector);
+- return `403` for a foreign basket and count those answers: a rising count of 403 on one endpoint points to someone trying numbers;
+- the same pattern applies to other objects addressed by id (orders, profiles);
+- limit: a single request for one foreign basket looks like a normal request, so the server-side ownership check is the real defense, and logging only helps find the attempts.
 
 ## Takeaways
 

@@ -89,11 +89,14 @@ Removing quotes from the input is not a reliable fix: attackers have many ways a
 - automated tests cover both the attack and the normal case;
 - code review looks for other queries built from strings.
 
-**Detection:**
+**Detection (SOC view):**
 
-- log and alert on SQL errors coming from user input;
-- watch for login input containing `'`, `OR`, `--`, `;` or `UNION`;
-- a web application firewall catches common injection patterns, as one layer, not the only one.
+- the login data travels in the request body, which access logs do not record, so the payload itself is usually invisible there; the application or a web firewall must log it;
+- the server error from a single quote (a `500` or an SQL error on the login endpoint) is the probe; log and alert on SQL errors caused by user input and on 5xx responses at login;
+- where the application does log the input, watch for `'`, `OR`, `--`, `;` or `UNION` in login fields;
+- a web application firewall catches common injection patterns, as one layer, not the only one;
+- alert on a successful administrator login from an address, country or device not seen before, and on any login right after a burst of 5xx or failures from the same address;
+- log every administrator login with time and source, and review the list of administrator accounts regularly.
 
 ## Takeaways
 
