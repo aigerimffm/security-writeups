@@ -34,6 +34,10 @@ One line each:
 9. **Forgotten Developer Backup** — a poison null byte (`%2500`) bypasses the `/ftp` extension filter to download `package.json.bak` and its dependency versions. *Fix: reject null bytes, canonicalize paths, keep backups out of the web root.*
 10. **User Credentials** — the UNION injection reads the `Users` table, exposing every email and unsalted-MD5 password hash. *Fix: parameterized queries plus salted bcrypt/Argon2 hashing.*
 
+## Incident response
+
+- [Malformed requests break an API](incident-response/01-malformed-input-500.md): a real incident in my own products found by my own outside-in test, with timeline, root cause, what changed and follow-ups for my detection tool.
+
 ## Rules
 
 - Only my own local lab or systems I have written permission to test.
